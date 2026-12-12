@@ -51,7 +51,25 @@ export async function readExif(key: string) {
 			fmtExposure(e.ExposureTime),
 			e.ISO && `ISO ${e.ISO}`,
 		].filter(Boolean);
-		return { exif: parts.length ? parts.join(' · ') : undefined, taken: e.DateTimeOriginal as Date | undefined };
+		// 给照片边框用的分开字段：相机 / 镜头 / 拍摄参数 / 拍摄日期
+		const settings = [
+			e.FocalLength && `${Math.round(e.FocalLength)}mm`,
+			e.FNumber && `f/${e.FNumber}`,
+			fmtExposure(e.ExposureTime),
+			e.ISO && `ISO ${e.ISO}`,
+		].filter(Boolean) as string[];
+		const taken = e.DateTimeOriginal instanceof Date ? (e.DateTimeOriginal as Date) : undefined;
+		const pad = (n: number) => String(n).padStart(2, '0');
+		const frame =
+			model || settings.length
+				? {
+						camera: model || undefined,
+						lens: (e.LensModel as string | undefined)?.trim() || undefined,
+						settings: settings.join('  '),
+						date: taken ? `${taken.getFullYear()}.${pad(taken.getMonth() + 1)}.${pad(taken.getDate())}` : undefined,
+					}
+				: undefined;
+		return { exif: parts.length ? parts.join(' · ') : undefined, taken, frame };
 	} catch {
 		return {};
 	}

@@ -27,13 +27,17 @@ const { Content } = await render(post);
 
 // 读取文章文件夹里每张照片的 EXIF，按文件名（不含扩展名）对应，供灯箱显示拍摄参数
 const exifMap: Record<string, string> = {};
+// 照片边框底部显示的拍摄信息
+const frameMap: Record<string, { camera?: string; lens?: string; settings?: string; date?: string }> = {};
 if (post.filePath) {
 	const dir = path.dirname(path.resolve(post.filePath));
 	const files = (await readdir(dir)).filter((f) => /\.(jpe?g|png|webp|avif|tiff?)$/i.test(f));
 	await Promise.all(
 		files.map(async (f) => {
 			const r = await readExif(path.join(dir, f));
-			if (r.exif) exifMap[f.replace(/\.[^.]+$/, '')] = r.exif;
+			const stem = f.replace(/\.[^.]+$/, '');
+			if (r.exif) exifMap[stem] = r.exif;
+			if (r.frame) frameMap[stem] = r.frame;
 		}),
 	);
 }
@@ -78,6 +82,7 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 		{Object.keys(exifMap).length > 0 && (
 			<script type="application/json" id="exif-data" set:html={JSON.stringify(exifMap)} />
 		)}
+		<script type="application/json" id="frame-data" set:html={JSON.stringify(frameMap)} />
 
 		{comments.length > 0 && (
 			<section class="comments">
@@ -113,6 +118,40 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 		)}
 	</nav>
 </Base>
+
+<script>
+	// 给正文里每张照片加白色边框，底部印上拍摄信息（相机、镜头、参数、日期），像冲印出来的照片
+	type Frame = { camera?: string; lens?: string; settings?: string; date?: string };
+	const frames: Record<string, Frame> = JSON.parse(document.getElementById('frame-data')?.textContent || '{}');
+	const stemOf = (src: string) => decodeURIComponent(src.split('/').pop() ?? '').split('.')[0];
+	const el = (tag: string, cls: string, text?: string) => {
+		const n = document.createElement(tag);
+		n.className = cls;
+		if (text) n.textContent = text;
+		return n;
+	};
+	document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+		if (img.closest('.photo-frame')) return;
+		const fig = el('figure', 'photo-frame');
+		img.replaceWith(fig);
+		fig.append(img);
+		const f = frames[stemOf(img.src)];
+		if (!f) return;
+		const bar = el('figcaption', 'frame-bar');
+		const left = el('div', 'fb-left');
+		if (f.camera) left.append(el('strong', 'fb-camera', f.camera));
+		if (f.date) left.append(el('span', 'fb-sub', f.date));
+		const right = el('div', 'fb-right');
+		if (f.settings) {
+			const st = el('strong', 'fb-settings');
+			f.settings.split('  ').forEach((v) => st.append(el('span', '', v)));
+			right.append(st);
+		}
+		if (f.lens) right.append(el('span', 'fb-sub', f.lens));
+		bar.append(left, right);
+		fig.append(bar);
+	});
+</script>
 
 <style>
 	/* 文章标题：深灰色横幅，白色衬线大字 */
