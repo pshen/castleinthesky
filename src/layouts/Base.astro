@@ -99,13 +99,18 @@ const nav = [
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		height: 64px;
+		height: 84px;
 	}
 	.brand {
-		font-weight: 700;
-		font-size: 1.05rem;
+		font-weight: 800;
+		font-size: 1.75rem;
+		letter-spacing: 0.08em; /* 中文标题字距稍微拉开，更有标志感 */
 		color: var(--text);
 		white-space: nowrap;
+	}
+	.brand:hover {
+		color: var(--accent);
+		text-decoration: none;
 	}
 	nav {
 		display: flex;
@@ -142,7 +147,10 @@ const nav = [
 			gap: 0.9rem;
 		}
 		.brand {
-			font-size: 0.95rem;
+			font-size: 1.35rem;
+		}
+		.header-inner {
+			height: 68px;
 		}
 	}
 </style>
