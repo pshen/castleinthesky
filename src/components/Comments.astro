@@ -1,0 +1,41 @@
+---
+import { GISCUS } from '../consts';
+// giscus 评论区：读者用 GitHub 账号登录后留言，评论保存在仓库的 Discussions 里
+const enabled = GISCUS.repoId && GISCUS.categoryId;
+---
+
+{enabled && (
+	<section class="giscus-wrap" aria-label="评论">
+		<h2>评论</h2>
+		<script
+			is:inline
+			src="https://giscus.app/client.js"
+			data-repo={GISCUS.repo}
+			data-repo-id={GISCUS.repoId}
+			data-category={GISCUS.category}
+			data-category-id={GISCUS.categoryId}
+			data-mapping="pathname"
+			data-strict="1"
+			data-reactions-enabled="1"
+			data-emit-metadata="0"
+			data-input-position="top"
+			data-theme="preferred_color_scheme"
+			data-lang="zh-CN"
+			data-loading="lazy"
+			crossorigin="anonymous"
+			async
+		></script>
+	</section>
+)}
+
+<style>
+	.giscus-wrap {
+		margin-top: 3.5rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+	h2 {
+		font-size: 1.3rem;
+		margin: 0 0 1.2rem;
+	}
+</style>

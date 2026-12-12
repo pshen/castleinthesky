@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { type CollectionEntry, render } from 'astro:content';
+import Comments from '../../components/Comments.astro';
 import Base from '../../layouts/Base.astro';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -101,6 +102,8 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 				</ol>
 			</section>
 		)}
+
+		<Comments />
 	</article>
 
 	<nav class="pager">
