@@ -19,7 +19,7 @@ export const getStaticPaths = (async () => {
 const { n, last, posts } = Astro.props;
 ---
 
-<Base title={`第 ${n} 页`}>
+<Base title={`第 ${n} 页`} wide>
 	<PostFeed posts={posts} />
 	<Pager current={n} last={last} />
 </Base>

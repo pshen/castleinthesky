@@ -11,7 +11,7 @@ const posts = all.slice(0, PAGE_SIZE);
 const last = Math.ceil(all.length / PAGE_SIZE);
 ---
 
-<Base>
-	<PostFeed posts={posts} />
+<Base wide>
+	<PostFeed posts={posts} featured />
 	<Pager current={1} last={last} />
 </Base>

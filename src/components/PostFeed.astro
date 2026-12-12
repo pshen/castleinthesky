@@ -6,99 +6,238 @@ import { formatDate, tagSlug, url } from '../utils';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
+	/** 第一篇用深色大卡片置顶显示（首页第一页） */
+	featured?: boolean;
 }
-const { posts } = Astro.props;
+const { posts, featured = false } = Astro.props;
+
+const items = posts.map((post) => {
+	const raw = excerpt(post, 220);
+	// 照片帖的文字往往就是标题，重复就不显示
+	const text = raw.replace(/[…\s]+$/, '') === post.data.title.replace(/[…\s]+$/, '') ? '' : raw;
+	return { post, href: url(`/blog/${post.id}/`), img: firstImage(post), text };
+});
+const top = featured ? items[0] : undefined;
+const rest = featured ? items.slice(1) : items;
 ---
 
+{top && (
+	<article class="featured">
+		<div class="f-text">
+			<h2><a href={top.href}>{top.post.data.title}</a></h2>
+			<time class="caps" datetime={top.post.data.date.toISOString()}>{formatDate(top.post.data.date)}</time>
+			{top.text && <p class="snippet">{top.text}</p>}
+			<div class="actions caps">
+				<span class="tags">
+					{top.post.data.tags.slice(0, 3).map((t) => <a href={url(`/tags/${tagSlug(t)}/`)}>{t}</a>)}
+				</span>
+				<a class="more" href={top.href}>阅读全文</a>
+			</div>
+		</div>
+		{top.img && (
+			<a class="f-pic" href={top.href} aria-label={top.post.data.title}>
+				<Image src={top.img} alt="" width={900} layout="full-width" loading="eager" />
+			</a>
+		)}
+	</article>
+)}
+
+{featured && rest.length > 0 && <p class="section-label caps">最近的文章</p>}
+
 <div class="feed">
-	{posts.map((post, i) => {
-		const href = url(`/blog/${post.id}/`);
-		const img = firstImage(post);
-		const raw = excerpt(post);
-		// 照片帖的文字往往就是标题，重复就不显示
-		const text = raw.replace(/[…\s]+$/, '') === post.data.title.replace(/[…\s]+$/, '') ? '' : raw;
-		return (
-			<article class="entry">
-				<h2>
-					<a href={href}>{post.data.title}</a>
-				</h2>
-				<p class="meta">
-					<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-					{post.data.tags.slice(0, 4).map((t) => (
-						<a class="tag" href={url(`/tags/${tagSlug(t)}/`)}>#{t}</a>
-					))}
-				</p>
-				{img && (
-					<a class="pic" href={href} aria-label={post.data.title}>
-						<Image
-							src={img}
-							alt=""
-							width={1440}
-							layout="constrained"
-							loading={i < 2 ? 'eager' : 'lazy'}
-						/>
-					</a>
-				)}
-				{text && <p class="excerpt">{text}</p>}
-				<a class="more" href={href}>阅读全文 →</a>
-			</article>
-		);
-	})}
+	{rest.map(({ post, href, img, text }) => (
+		<article class:list={['entry', { 'no-pic': !img }]}>
+			<div class="e-text">
+				<h2><a href={href}>{post.data.title}</a></h2>
+				<time class="caps" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+				{text && <p class="snippet">{text}</p>}
+				<div class="actions caps">
+					<span class="tags">
+						{post.data.tags.slice(0, 3).map((t) => <a href={url(`/tags/${tagSlug(t)}/`)}>{t}</a>)}
+					</span>
+					<a class="more" href={href}>阅读全文</a>
+				</div>
+			</div>
+			{img && (
+				<a class="thumb" href={href} aria-label={post.data.title}>
+					<Image src={img} alt="" width={512} height={512} fit="cover" layout="fixed" />
+				</a>
+			)}
+		</article>
+	))}
 </div>
 
 <style>
-	.entry {
-		padding: 2.6rem 0 2.8rem;
+	/* ── 置顶文章：深灰大卡片，图片在右侧铺满 ── */
+	.featured {
+		position: relative;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(var(--wide) + 160px, 100vw);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
+		background: var(--card);
+		color: var(--card-text);
+		margin-bottom: 4rem;
+		min-height: 420px;
 	}
-	.entry + .entry {
-		border-top: 1px solid var(--line);
+	.f-text {
+		padding: 4.5rem 3.5rem 3rem 80px;
+		display: flex;
+		flex-direction: column;
+	}
+	.featured h2 {
+		font-size: 2.5rem;
+		margin: 0 0 1rem;
+	}
+	.featured h2 a,
+	.featured time,
+	.featured .snippet,
+	.featured .actions a {
+		color: var(--card-text);
+	}
+	.featured .snippet {
+		-webkit-line-clamp: 4;
+	}
+	.featured .actions {
+		margin-top: auto;
+	}
+	.f-pic {
+		display: block;
+		overflow: hidden;
+	}
+	.f-pic :global(img) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.6s ease;
+	}
+	.f-pic:hover :global(img) {
+		transform: scale(1.03);
+	}
+
+	.section-label {
+		color: var(--muted);
+		margin: 0 0 1rem;
+	}
+
+	/* ── 普通文章：左边文字，右边方形缩略图 ── */
+	.entry {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 256px;
+		gap: 4.5rem;
+		align-items: start;
+		padding: 2.2rem 0 3.2rem;
+	}
+	.entry.no-pic {
+		grid-template-columns: minmax(0, 1fr) 256px;
 	}
 	h2 {
-		font-size: 1.55rem;
-		margin: 0 0 0.35rem;
-		line-height: 1.35;
+		font-size: 2.3rem;
+		margin: 0 0 0.9rem;
 	}
 	h2 a {
-		color: var(--text);
+		color: var(--heading);
 	}
 	h2 a:hover {
 		color: var(--accent);
 		text-decoration: none;
 	}
-	.meta {
+	time {
+		display: block;
+		color: var(--muted);
+		margin-bottom: 0.9rem;
+	}
+	.snippet {
+		margin: 0 0 1.2rem;
+		line-height: 2;
+		display: -webkit-box;
+		-webkit-line-clamp: 4;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.actions {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+	.tags {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0 0 1.2rem;
-		font-size: 0.85rem;
-		color: var(--muted);
+		gap: 0.2rem 1.1rem;
 	}
-	.meta .tag {
-		font-size: 0.75rem;
-	}
-	/* 首页是用来浏览的：图片和文字一样宽，高度有上限，一屏能看到更多文章 */
-	.pic {
-		display: block;
-		margin-bottom: 1.2rem;
-	}
-	.pic :global(img) {
-		display: block;
-		width: 100%;
-		max-height: 480px;
-		object-fit: cover;
-		object-position: center 35%; /* 竖图裁切时偏上，尽量保留人物的头部 */
-		border-radius: var(--radius);
-		transition: opacity 0.2s;
-	}
-	.pic:hover :global(img) {
-		opacity: 0.92;
-	}
-	.excerpt {
-		margin: 0 0 0.8rem;
+	.actions a:hover {
+		text-decoration: none;
+		opacity: 0.75;
 	}
 	.more {
-		font-size: 0.92rem;
-		font-weight: 600;
+		white-space: nowrap;
+	}
+	.thumb {
+		display: block;
+		width: 256px;
+		height: 256px;
+		overflow: hidden;
+		background: #000;
+	}
+	.thumb :global(img) {
+		display: block;
+		width: 256px;
+		height: 256px;
+		object-fit: cover;
+		transition: opacity 0.2s;
+	}
+	.thumb:hover :global(img) {
+		opacity: 0.85;
+	}
+
+	/* ── 平板 ── */
+	@media (max-width: 1000px) {
+		.featured {
+			grid-template-columns: 1fr;
+			width: 100vw;
+		}
+		.f-pic {
+			grid-row: 1;
+			aspect-ratio: 16 / 9;
+		}
+		.f-text {
+			padding: 2.2rem 20px 2rem;
+		}
+		.entry {
+			grid-template-columns: minmax(0, 1fr) 160px;
+			gap: 2rem;
+		}
+		.thumb,
+		.thumb :global(img) {
+			width: 160px;
+			height: 160px;
+		}
+	}
+	/* ── 手机：缩略图放到标题上方，横向铺满 ── */
+	@media (max-width: 640px) {
+		.featured h2 {
+			font-size: 1.8rem;
+		}
+		h2 {
+			font-size: 1.7rem;
+		}
+		.entry {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+			padding: 1.6rem 0 2.2rem;
+		}
+		.thumb {
+			grid-row: 1;
+			width: 100%;
+			height: auto;
+			aspect-ratio: 3 / 2;
+		}
+		.thumb :global(img) {
+			width: 100%;
+			height: 100%;
+		}
 	}
 </style>

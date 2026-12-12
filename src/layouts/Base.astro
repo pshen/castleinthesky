@@ -1,4 +1,10 @@
 ---
+// 字体：只会下载页面上实际用到的字（按 Unicode 分片加载）
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/eb-garamond/400-italic.css';
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/700.css';
+import '@fontsource/noto-serif-sc/500.css';
 import '../styles/global.css';
 import Lightbox from '../components/Lightbox.astro';
 import { AUTHOR, GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
@@ -42,9 +48,11 @@ const nav = [
 	</head>
 	<body>
 		<header class="site-header">
-			<div class={`container ${wide ? 'wide' : ''} header-inner`}>
+			<div class="container wide">
 				<a class="brand" href={url('/')}>{SITE_TITLE}</a>
-				<nav>
+				<p class="tagline">{SITE_DESCRIPTION}</p>
+				<nav class="caps">
+					<a href={url('/')} aria-current={path === url('/') || path.startsWith(url('/page/')) ? 'page' : undefined}>首页</a>
 					{nav.map((n) => (
 						<a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>
 							{n.label}
@@ -59,7 +67,7 @@ const nav = [
 		</main>
 
 		<footer class="site-footer">
-			<div class={`container ${wide ? 'wide' : ''}`}>
+			<div class="container wide">
 				<span>© {new Date().getFullYear()} {AUTHOR}</span>
 				<span>·</span>
 				<a href={url('/rss.xml')}>RSS</a>
@@ -91,42 +99,46 @@ const nav = [
 
 <style>
 	.site-header {
-		border-bottom: 1px solid var(--line);
-		margin-bottom: 3rem;
-	}
-	.header-inner {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		height: 84px;
+		padding: 2.6rem 0 1.4rem;
+		margin-bottom: 2.5rem;
 	}
 	.brand {
-		font-weight: 800;
-		font-size: 1.75rem;
-		letter-spacing: 0.08em; /* 中文标题字距稍微拉开，更有标志感 */
-		color: var(--text);
+		display: inline-block;
+		font-family: var(--serif);
+		font-size: 2.1rem;
+		line-height: 1.2;
+		letter-spacing: 0.18em;
+		color: #5e5c61;
 		white-space: nowrap;
 	}
 	.brand:hover {
 		color: var(--accent);
 		text-decoration: none;
 	}
-	nav {
-		display: flex;
-		gap: 1.3rem;
+	.tagline {
+		margin: 0.5rem 0 1.4rem;
+		font-family: var(--serif);
 		font-size: 0.95rem;
-	}
-	nav a {
+		letter-spacing: 0.05em;
 		color: var(--muted);
 	}
-	nav a:hover,
-	nav a[aria-current='page'] {
-		color: var(--text);
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 2.6rem;
+		font-size: 0.85rem;
+	}
+	nav a {
+		color: var(--accent);
+		padding-bottom: 2px;
+		border-bottom: 2px solid transparent;
+	}
+	nav a:hover {
 		text-decoration: none;
+		border-bottom-color: var(--accent);
 	}
 	nav a[aria-current='page'] {
-		font-weight: 600;
+		border-bottom-color: var(--accent);
 	}
 	main {
 		min-height: 60vh;
@@ -140,17 +152,23 @@ const nav = [
 		padding: 2rem 0 3rem;
 		border-top: 1px solid var(--line);
 		color: var(--muted);
-		font-size: 0.88rem;
+		font-size: 0.85rem;
 	}
-	@media (max-width: 520px) {
-		nav {
-			gap: 0.9rem;
+	@media (prefers-color-scheme: dark) {
+		.brand {
+			color: #d8d6dc;
+		}
+	}
+	@media (max-width: 640px) {
+		.site-header {
+			padding: 1.6rem 0 1rem;
+			margin-bottom: 1.5rem;
 		}
 		.brand {
-			font-size: 1.35rem;
+			font-size: 1.6rem;
 		}
-		.header-inner {
-			height: 68px;
+		nav {
+			gap: 0.4rem 1.4rem;
 		}
 	}
 </style>

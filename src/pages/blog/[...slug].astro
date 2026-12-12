@@ -42,9 +42,11 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 
 <Base title={title} description={description} image={cover?.src}>
 	<article>
-		<header class="post-header">
+		<div class="title-band">
 			<h1>{title}</h1>
-			<p class="meta">
+		</div>
+		<header class="post-header">
+			<p class="meta caps">
 				<time datetime={date.toISOString()}>{formatDate(date)}</time>
 				{updated && <span> · 更新于 {formatDate(updated)}</span>}
 				<span> · 约 {readingTime(post.body)} 分钟</span>
@@ -59,7 +61,7 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 				<ul class="tags">
 					{tags.map((t) => (
 						<li>
-							<a class="tag" href={url(`/tags/${tagSlug(t)}/`)}>#{t}</a>
+							<a class="tag" href={url(`/tags/${tagSlug(t)}/`)}>{t}</a>
 						</li>
 					))}
 				</ul>
@@ -113,12 +115,32 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 </Base>
 
 <style>
-	.post-header {
-		margin-bottom: 2rem;
+	/* 文章标题：深灰色横幅，白色衬线大字 */
+	.title-band {
+		position: relative;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(var(--wide) + 160px, 100vw);
+		background: var(--card);
+		padding: 5rem max(20px, calc((min(var(--wide) + 160px, 100vw) - var(--content)) / 2 + 20px)) 4.2rem;
+		margin: 0 0 2rem;
 	}
 	h1 {
-		font-size: 2rem;
-		margin: 0 0 0.4rem;
+		font-size: 2.7rem;
+		margin: 0;
+		color: var(--card-text);
+	}
+	.post-header {
+		margin-bottom: 2.2rem;
+	}
+	/* 正文第一个字做首字下沉（只在以文字开头的文章） */
+	.prose > :global(p:first-child)::first-letter {
+		float: left;
+		font-family: var(--serif);
+		font-size: 3.6em;
+		line-height: 0.85;
+		margin: 0.08em 0.12em 0 0;
+		color: var(--accent);
 	}
 	.origin {
 		font-size: 0.82rem;
@@ -127,8 +149,7 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 	}
 	.meta {
 		color: var(--muted);
-		font-size: 0.88rem;
-		margin: 0 0 0.8rem;
+		margin: 0 0 0.6rem;
 	}
 	article :global(.cover) {
 		display: block;
@@ -194,9 +215,12 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 		text-align: right;
 		margin-left: auto;
 	}
-	@media (max-width: 520px) {
+	@media (max-width: 640px) {
+		.title-band {
+			padding: 2.6rem 20px 2.2rem;
+		}
 		h1 {
-			font-size: 1.6rem;
+			font-size: 1.8rem;
 		}
 	}
 </style>
