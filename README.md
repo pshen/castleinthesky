@@ -1,6 +1,6 @@
 # personal-website
 
-Chenjun 的个人博客：摄影、代码和新技术。基于 [Astro](https://astro.build)，文章用 Markdown 写，推送到 GitHub 后自动部署到 GitHub Pages。
+天空之城 —— Chenjun 的个人博客：摄影、代码和新技术。基于 [Astro](https://astro.build)，文章用 Markdown 写，推送到 GitHub 后自动部署到 GitHub Pages。
 
 网址：https://castleinthesky.blog/
 

@@ -52,7 +52,7 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 			{(originalUrl || source) && (
 				<p class="origin">
 					本文最初发表于{' '}
-					{originalUrl ? <a href={originalUrl}>{source ?? '旧博客 天空之城'}</a> : source}
+					{originalUrl ? <a href={originalUrl}>{source ?? 'WordPress'}</a> : source}
 				</p>
 			)}
 			{tags.length > 0 && (
