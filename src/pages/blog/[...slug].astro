@@ -6,7 +6,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { readExif } from '../../photos';
 import { getPosts } from '../../posts';
-import { formatDate, readingTime, url } from '../../utils';
+import { formatDate, readingTime, tagSlug, url } from '../../utils';
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
@@ -37,7 +37,7 @@ if (post.filePath) {
 		}),
 	);
 }
-const { title, description, date, updated, cover, tags, originalUrl, comments } = post.data;
+const { title, description, date, updated, cover, tags, originalUrl, source, comments } = post.data;
 ---
 
 <Base title={title} description={description} image={cover?.src}>
@@ -49,14 +49,17 @@ const { title, description, date, updated, cover, tags, originalUrl, comments } 
 				{updated && <span> · 更新于 {formatDate(updated)}</span>}
 				<span> · 约 {readingTime(post.body)} 分钟</span>
 			</p>
-			{originalUrl && (
-				<p class="origin">本文最初发表于旧博客 <a href={originalUrl}>天空之城</a></p>
+			{(originalUrl || source) && (
+				<p class="origin">
+					本文最初发表于{' '}
+					{originalUrl ? <a href={originalUrl}>{source ?? '旧博客 天空之城'}</a> : source}
+				</p>
 			)}
 			{tags.length > 0 && (
 				<ul class="tags">
 					{tags.map((t) => (
 						<li>
-							<a class="tag" href={url(`/tags/${t}/`)}>#{t}</a>
+							<a class="tag" href={url(`/tags/${tagSlug(t)}/`)}>#{t}</a>
 						</li>
 					))}
 				</ul>

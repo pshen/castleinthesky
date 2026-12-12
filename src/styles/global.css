@@ -7,8 +7,11 @@
 	--accent: #c2532d;
 	--code-bg: #f4f2ee;
 	--radius: 10px;
-	--content: 800px; /* 文字宽度：每行约 42–45 个汉字，读起来最舒服 */
-	--media: max(800px, 66.667vw); /* 图片、封面、代码块宽度：电脑上占屏幕宽度的 2/3 */
+	/* 版面宽度（参考常见阅读型网站的做法）：
+	   文字栏 720px（加左右留白共 760px），19px 字号下每行约 38 个汉字 / 75 个英文字符；
+	   图片和封面可以比文字宽一些，但最宽 1080px，避免在大屏幕上过大。 */
+	--content: 760px;
+	--media: 1080px;
 	--wide: 1120px;
 	--font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
 		'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', Roboto, sans-serif;
@@ -173,9 +176,7 @@ code {
 }
 pre.astro-code {
 	position: relative;
-	/* 代码块和图片一样宽，在文字区域里居中 */
-	width: min(var(--media), 100vw - 40px);
-	margin-left: calc(50% - min(var(--media), 100vw - 40px) / 2) !important;
+	/* 代码块和文字对齐；太长的行横向滚动 */
 	padding: 1.1em 1.2em;
 	border-radius: var(--radius);
 	border: 1px solid var(--line);

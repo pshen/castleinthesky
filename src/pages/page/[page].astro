@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Pager from '../../components/Pager.astro';
+import PostFeed from '../../components/PostFeed.astro';
+import { PAGE_SIZE } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../posts';
+
+export const getStaticPaths = (async () => {
+	const all = await getPosts();
+	const last = Math.ceil(all.length / PAGE_SIZE);
+	// 第 1 页就是首页，这里从第 2 页开始
+	return Array.from({ length: Math.max(0, last - 1) }, (_, i) => {
+		const n = i + 2;
+		return { params: { page: String(n) }, props: { n, last, posts: all.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE) } };
+	});
+}) satisfies GetStaticPaths;
+
+const { n, last, posts } = Astro.props;
+---
+
+<Base title={`第 ${n} 页`}>
+	<PostFeed posts={posts} />
+	<Pager current={n} last={last} />
+</Base>

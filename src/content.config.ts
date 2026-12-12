@@ -16,6 +16,8 @@ const blog = defineCollection({
 			draft: z.boolean().default(false),
 			// 从旧 WordPress 博客迁移过来的文章，记录原地址
 			originalUrl: z.string().url().optional(),
+			// 文章最初发表的地方，例如 'Tumblr'（不填且有 originalUrl 时显示为旧博客“天空之城”）
+			source: z.string().optional(),
 			// 旧博客上的评论（只读存档）
 			comments: z
 				.array(

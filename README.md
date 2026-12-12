@@ -2,7 +2,7 @@
 
 Chenjun 的个人博客：摄影、代码和新技术。基于 [Astro](https://astro.build)，文章用 Markdown 写，推送到 GitHub 后自动部署到 GitHub Pages。
 
-网址：https://pshen.github.io/personal-website/
+网址：https://castleinthesky.blog/
 
 ## 第一次使用
 
@@ -11,7 +11,7 @@ Chenjun 的个人博客：摄影、代码和新技术。基于 [Astro](https://a
 
    ```bash
    npm install
-   npm run dev        # 本地预览：http://localhost:4321/personal-website/
+   npm run dev        # 本地预览：http://localhost:4321/
    ```
 
 3. 在 GitHub 仓库页面打开 **Settings → Pages**，把 **Source** 设为 **GitHub Actions**（只需设置一次）。

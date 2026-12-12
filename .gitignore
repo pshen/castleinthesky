@@ -8,3 +8,4 @@ npm-debug.log*
 
 # WordPress 原始导出文件（不提交）
 wordpress-export/
+tumblr-export/

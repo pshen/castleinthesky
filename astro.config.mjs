@@ -3,10 +3,10 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 // ─── 部署地址 ────────────────────────────────────────────────
-// 仓库叫 personal-website 时，GitHub Pages 地址是 https://pshen.github.io/personal-website/
-// 如果把仓库改名为 pshen.github.io，或绑定了自己的域名：把 BASE 改成 '/'，SITE 改成对应域名。
-const SITE = 'https://pshen.github.io';
-const BASE = '/personal-website';
+// 网站使用自己的域名 castleinthesky.blog（在 GitHub 仓库 Settings → Pages → Custom domain 里绑定）。
+// 如果以后不用自定义域名了，改回 SITE = 'https://pshen.github.io'，BASE = '/personal-website'。
+const SITE = 'https://castleinthesky.blog';
+const BASE = '/';
 
 export default defineConfig({
 	site: SITE,

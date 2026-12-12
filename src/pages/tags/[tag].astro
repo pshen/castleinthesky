@@ -3,19 +3,20 @@ import type { CollectionEntry } from 'astro:content';
 import PostList from '../../components/PostList.astro';
 import Base from '../../layouts/Base.astro';
 import { getPosts } from '../../posts';
-import { url } from '../../utils';
+import { tagSlug, url } from '../../utils';
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
-	const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
-	return tags.map((tag) => ({
-		params: { tag },
-		props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+	// 大小写不同的同名标签（如 FP4 / fp4）合并成一个
+	const bySlug = new Map<string, string>();
+	posts.flatMap((p) => p.data.tags).forEach((t) => bySlug.has(tagSlug(t)) || bySlug.set(tagSlug(t), t));
+	return [...bySlug].map(([slug, name]) => ({
+		params: { tag: slug },
+		props: { name, posts: posts.filter((p) => p.data.tags.some((t) => tagSlug(t) === slug)) },
 	}));
 }
 
-const { tag } = Astro.params;
-const { posts } = Astro.props as { posts: CollectionEntry<'blog'>[] };
+const { name: tag, posts } = Astro.props as { name: string; posts: CollectionEntry<'blog'>[] };
 ---
 
 <Base title={`#${tag}`}>
