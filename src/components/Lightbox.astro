@@ -19,10 +19,19 @@
 	let items: HTMLElement[] = [];
 	// 文章图片的 EXIF：构建时生成，键是原图文件名（不含扩展名）
 	const exifData: Record<string, string> = JSON.parse(document.getElementById('exif-data')?.textContent || '{}');
-	const exifFor = (src: string) => {
-		const stem = decodeURIComponent(src.split('/').pop() ?? '').split('.')[0];
-		return exifData[stem];
+	// 从图片地址找出原图文件名（不含扩展名）：
+	//   正式网站：/_astro/141725749604.DAlWm6vf_ZMLh7x.webp
+	//   本地 npm run dev：/_image/?href=/@fs/.../141725749604.jpg?origWidth=...
+	const stemOf = (src: string) => {
+		let p = src;
+		try {
+			const u = new URL(src, location.href);
+			p = u.searchParams.get('href') ?? u.pathname;
+		} catch {}
+		const file = decodeURIComponent(p.split('?')[0].split('/').pop() ?? '');
+		return p.includes('/_astro/') ? file.split('.')[0] : file.replace(/\.[^.]+$/, '');
 	};
+	const exifFor = (src: string) => exifData[stemOf(src)];
 	let index = 0;
 
 	// 相册里用 <a data-lightbox href=大图>，文章里直接是 <img>

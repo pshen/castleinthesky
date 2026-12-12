@@ -123,7 +123,18 @@ const { title, description, date, updated, cover, tags, originalUrl, source, com
 	// 给正文里每张照片加白色边框，底部印上拍摄信息（相机、镜头、参数、日期），像冲印出来的照片
 	type Frame = { camera?: string; lens?: string; settings?: string; date?: string };
 	const frames: Record<string, Frame> = JSON.parse(document.getElementById('frame-data')?.textContent || '{}');
-	const stemOf = (src: string) => decodeURIComponent(src.split('/').pop() ?? '').split('.')[0];
+	// 从图片地址找出原图文件名（不含扩展名）：
+	//   正式网站：/_astro/141725749604.DAlWm6vf_ZMLh7x.webp
+	//   本地 npm run dev：/_image/?href=/@fs/.../141725749604.jpg?origWidth=...
+	const stemOf = (src: string) => {
+		let p = src;
+		try {
+			const u = new URL(src, location.href);
+			p = u.searchParams.get('href') ?? u.pathname;
+		} catch {}
+		const file = decodeURIComponent(p.split('?')[0].split('/').pop() ?? '');
+		return p.includes('/_astro/') ? file.split('.')[0] : file.replace(/\.[^.]+$/, '');
+	};
 	const el = (tag: string, cls: string, text?: string) => {
 		const n = document.createElement(tag);
 		n.className = cls;
